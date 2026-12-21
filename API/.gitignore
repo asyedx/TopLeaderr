@@ -1,0 +1,18 @@
+# Database file
+db.sqlite3
+.env
+DonateApp/.env
+
+# cert files
+*.crt
+*.key
+*.pem
+
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+venv/
+venv312/
+linux_venv/
+.idea/
+DonateApp/media/uploads/

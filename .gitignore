@@ -1,0 +1,5 @@
+# Local editor & dev artifacts
+.vscode/
+*.crt
+*.key
+/node_modules/
