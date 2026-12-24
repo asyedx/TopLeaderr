@@ -9,6 +9,8 @@ export interface LivechatMessage {
   author: number | null;
   author_username?: string;
   author_avatar?: string | null;
+  author_verified?: boolean;
+  author_chat_color?: string | null;
   livechat: number;
   content: string;
   likes: number;

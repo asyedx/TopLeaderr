@@ -47,6 +47,8 @@ function DonorPeriodCard({
             key={donor.id}
             rank={idx + 1}
             username={donor.username}
+            avatar={donor.avatar}
+            verified={donor.verified}
             score={donor.total_donations_given}
           />
         ))

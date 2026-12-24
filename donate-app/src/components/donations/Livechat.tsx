@@ -2,9 +2,11 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import popoutIcon from "../../../public/images/popout-icon.svg";
 import sendIcon from "../../../public/images/send-icon.svg";
 import unlockIcon from "../../../public/images/unlock-icon.svg";
+import verifiedIcon from "../../../public/images/verified-icon.svg";
 import MessageBox from "./MessageBox";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useToast } from "@/components/ui/use-toast";
@@ -84,7 +86,7 @@ export default function Livechat({
         <Image src={popoutIcon} alt="popoutIcon" />
       </div>
 
-      <div className="flex flex-col gap-2.5 grow overflow-y-auto pr-1 min-h-0">
+      <div className="flex flex-col gap-2.5 grow overflow-y-auto pr-1.5 min-h-0 livechat-scrollbar">
         {messages.length === 0 ? (
           <p className="text-xs text-muted-foreground text-center my-auto">
             No messages yet.
@@ -92,30 +94,72 @@ export default function Livechat({
         ) : (
           messages.map((msg) => {
             const authorName = msg.author_username || "User";
+            const profileHref = msg.author_username
+              ? `/user/${encodeURIComponent(msg.author_username)}`
+              : null;
             const isCreatorAuthor =
               creatorId !== undefined && msg.author === creatorId;
+            const avatarEl = (
+              <Avatar className="h-6 w-6 shrink-0 mt-0.5 transition-opacity hover:opacity-80">
+                {msg.author_avatar && (
+                  <AvatarImage src={msg.author_avatar} alt={authorName} />
+                )}
+                <AvatarFallback className="text-[10px]">
+                  {authorName.slice(0, 2).toUpperCase()}
+                </AvatarFallback>
+              </Avatar>
+            );
             return (
               <div key={msg.id} className="flex items-start gap-2 text-sm">
-                <Avatar className="h-6 w-6 shrink-0 mt-0.5">
-                  {msg.author_avatar && (
-                    <AvatarImage src={msg.author_avatar} alt={authorName} />
-                  )}
-                  <AvatarFallback className="text-[10px]">
-                    {authorName.slice(0, 2).toUpperCase()}
-                  </AvatarFallback>
-                </Avatar>
+                {profileHref ? (
+                  <Link
+                    href={profileHref}
+                    className="shrink-0"
+                    title={`View ${authorName}'s profile`}
+                  >
+                    {avatarEl}
+                  </Link>
+                ) : (
+                  avatarEl
+                )}
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1.5 flex-wrap">
-                    <span className="font-semibold text-xs truncate">
-                      {authorName}
-                    </span>
+                    {profileHref ? (
+                      <Link
+                        href={profileHref}
+                        className="font-semibold text-xs truncate hover:underline"
+                      >
+                        {authorName}
+                      </Link>
+                    ) : (
+                      <span className="font-semibold text-xs truncate">
+                        {authorName}
+                      </span>
+                    )}
+                    {msg.author_verified && (
+                      <Image
+                        src={verifiedIcon}
+                        alt="Verified"
+                        width={14}
+                        height={14}
+                        className="shrink-0"
+                        title="Verified account"
+                      />
+                    )}
                     {isCreatorAuthor && (
-                      <span className="text-[10px] px-1.5 py-0.2 rounded bg-primary/15 text-primary font-medium">
-                        Creator
+                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-500/30 font-semibold leading-none">
+                        Admin
                       </span>
                     )}
                   </div>
-                  <p className="text-sm break-words leading-snug">
+                  <p
+                    className="text-sm break-words leading-snug"
+                    style={
+                      msg.author_chat_color
+                        ? { color: msg.author_chat_color }
+                        : undefined
+                    }
+                  >
                     {msg.content}
                   </p>
                 </div>

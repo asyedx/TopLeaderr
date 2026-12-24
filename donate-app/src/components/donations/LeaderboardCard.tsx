@@ -4,14 +4,18 @@ import coinIcon from "../../../public/images/coin-icon.svg";
 import firstRankCrownIcon from "../../../public/images/first-rank-crown-icon.svg";
 import secondRankCrownIcon from "../../../public/images/second-rank-crown-icon.svg";
 import thirdRankCrownIcon from "../../../public/images/third-rank-crown-icon.svg";
+import verifiedIcon from "../../../public/images/verified-icon.svg";
 import Image from "next/image";
 import { CardProps } from "../layout/Card";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
 
 export interface LeaderbaordCardProps extends CardProps {
   rank: number;
   periodLabel?: string;
   titleHref?: string;
+  avatar?: string | null;
+  verified?: boolean;
 }
 
 export default function LeaderboardCard(props: LeaderbaordCardProps) {
@@ -22,10 +26,21 @@ export default function LeaderboardCard(props: LeaderbaordCardProps) {
     rank,
     periodLabel = "All Time",
     titleHref,
+    avatar,
+    verified,
     className,
     children,
     ...otherProps
   } = props;
+
+  const showAvatar = avatar !== undefined || Boolean(titleHref);
+  const initials = (title || "?").slice(0, 2).toUpperCase();
+  const avatarEl = (
+    <Avatar className="h-8 w-8 shrink-0 transition-opacity hover:opacity-80">
+      {avatar && <AvatarImage src={avatar} alt={title || "User"} />}
+      <AvatarFallback className="text-xs">{initials}</AvatarFallback>
+    </Avatar>
+  );
 
   return (
     <div
@@ -41,6 +56,18 @@ export default function LeaderboardCard(props: LeaderbaordCardProps) {
             {rank}.
           </span>
         )}
+        {showAvatar &&
+          (titleHref ? (
+            <Link
+              href={titleHref}
+              className="shrink-0"
+              title={`View ${title}'s page`}
+            >
+              {avatarEl}
+            </Link>
+          ) : (
+            avatarEl
+          ))}
         <h2 className="text-xl font-bold truncate">
           {titleHref ? (
             <Link href={titleHref} className="hover:underline">
@@ -50,6 +77,16 @@ export default function LeaderboardCard(props: LeaderbaordCardProps) {
             title
           )}
         </h2>
+        {verified && (
+          <Image
+            src={verifiedIcon}
+            alt="Verified"
+            width={16}
+            height={16}
+            className="shrink-0"
+            title="Verified account"
+          />
+        )}
       </div>
 
       {subtitle && (

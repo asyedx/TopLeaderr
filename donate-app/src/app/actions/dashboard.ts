@@ -7,6 +7,8 @@ export type LeaderboardPeriod = "all_time" | "monthly" | "daily";
 export interface TopDonorEntry {
   id: number;
   username: string;
+  avatar?: string | null;
+  verified?: boolean;
   score: number;
 }
 

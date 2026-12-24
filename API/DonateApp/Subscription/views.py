@@ -1,3 +1,4 @@
+import re
 import stripe
 from rest_framework import permissions, authentication, status
 from rest_framework.generics import CreateAPIView, get_object_or_404, RetrieveAPIView, ListAPIView, DestroyAPIView
@@ -58,6 +59,27 @@ class DeleteSubscriptionLookupView(DestroyAPIView):
 
     def get_object(self):
         get_object_or_404(Subscription, from_account=self.request.data['from_account'], to_account=self.request.data['to_account'])
+
+
+class UpdateSubscriptionColorView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+    HEX_COLOR_RE = re.compile(r'^#[0-9a-fA-F]{6}$')
+
+    def patch(self, request, subscription_id):
+        sub = get_object_or_404(
+            Subscription,
+            id=subscription_id,
+            from_account=request.user,
+        )
+        chat_color = (request.data.get('chat_color') or '').strip()
+        if chat_color and not self.HEX_COLOR_RE.match(chat_color):
+            return Response(
+                {"error": "Please provide a valid hex color (e.g. #3b82f6) or leave blank to reset."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        sub.chat_color = chat_color
+        sub.save(update_fields=['chat_color'])
+        return Response(SubscriptionSerializer(sub).data, status=status.HTTP_200_OK)
 
 
 class GetMySubscriptionsView(ListAPIView):

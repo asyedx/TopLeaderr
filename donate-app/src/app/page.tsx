@@ -1,4 +1,3 @@
-import DarkmodeToggle from "@/components/buttons/DarkmodeToggle";
 import Leaderboard from "@/components/donations/Leaderboard";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { getLeaderboardCreators } from "@/app/actions/dashboard";
@@ -26,7 +25,6 @@ export default async function HomePage() {
         Top Accounts Daily
       </h2>
       <Leaderboard items={dailyCreators} periodLabel="Daily" />
-      <DarkmodeToggle />
     </PageContainer>
   );
 }

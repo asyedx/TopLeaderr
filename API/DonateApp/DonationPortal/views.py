@@ -95,10 +95,27 @@ class CreatorLiveChatMessagesView(APIView):
         return creator, creator.donation_portal.livechat
 
     def get(self, request, creator_id):
-        _, livechat = self._get_livechat(creator_id)
-        messages = list(Chat.objects.filter(livechat=livechat).order_by('-id')[:50])
+        creator, livechat = self._get_livechat(creator_id)
+        messages = list(
+            Chat.objects.select_related('author')
+            .filter(livechat=livechat)
+            .order_by('-id')[:50]
+        )
         messages.reverse()
-        serializer = ChatSerializer(messages, many=True, context={'request': request})
+        author_ids = {m.author_id for m in messages if m.author_id}
+        chat_colors = dict(
+            Subscription.objects.filter(
+                to_account=creator,
+                from_account_id__in=author_ids,
+            )
+            .exclude(chat_color='')
+            .values_list('from_account_id', 'chat_color')
+        )
+        serializer = ChatSerializer(
+            messages,
+            many=True,
+            context={'request': request, 'creator': creator, 'chat_colors': chat_colors},
+        )
         return Response(serializer.data, status=status.HTTP_200_OK)
 
     def post(self, request, creator_id):
@@ -135,5 +152,16 @@ class CreatorLiveChatMessagesView(APIView):
             livechat=livechat,
             content=content,
         )
-        serializer = ChatSerializer(chat, context={'request': request})
+        chat_colors = dict(
+            Subscription.objects.filter(
+                to_account=creator,
+                from_account=request.user,
+            )
+            .exclude(chat_color='')
+            .values_list('from_account_id', 'chat_color')
+        )
+        serializer = ChatSerializer(
+            chat,
+            context={'request': request, 'creator': creator, 'chat_colors': chat_colors},
+        )
         return Response(serializer.data, status=status.HTTP_201_CREATED)

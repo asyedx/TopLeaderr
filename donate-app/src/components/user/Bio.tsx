@@ -15,12 +15,21 @@ export default function Bio(props: BioProps) {
       {...otherProps}
     >
       <h1 className="items-center md:items-start"> Bio </h1>
-      <Textarea
-        placeholder="A little bit about yourself..."
-        defaultValue={content}
-        readOnly={!editable}
-        className="bg-primary border border-textcolorsecondary text-textcolor rounded-md p-3 my-3 w-full"
-      />
+      {editable ? (
+        <Textarea
+          placeholder="A little bit about yourself..."
+          defaultValue={content}
+          className="bg-primary border border-textcolorsecondary text-textcolor rounded-md p-3 my-3 w-full"
+        />
+      ) : (
+        <p className="text-textcolor whitespace-pre-wrap break-words my-3 w-full max-w-2xl">
+          {content?.trim() ? (
+            content
+          ) : (
+            <span className="text-muted-foreground">No bio yet.</span>
+          )}
+        </p>
+      )}
       {children}
     </div>
   );

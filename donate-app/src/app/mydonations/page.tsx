@@ -10,6 +10,7 @@ import {
 import { getCurrentUserWallet } from "@/app/actions/user";
 import { PageContainer, PageTitle } from "@/components/layout/PageContainer";
 import CancelSubscriptionButton from "@/components/buttons/CancelSubscriptionButton";
+import ChatColorPicker from "@/components/donations/ChatColorPicker";
 
 const currencyFormatter = Intl.NumberFormat("en", {
   maximumFractionDigits: 2,
@@ -145,29 +146,36 @@ export default async function DonationsPage({
               return (
                 <div
                   key={sub.id}
-                  className="rounded-xl border border-border p-4 flex items-center justify-between"
+                  className="rounded-xl border border-border p-4 flex flex-col gap-3"
                 >
-                  <div>
-                    <p className="font-semibold">
-                      {sub.to_username ? (
-                        <Link
-                          href={`/creator/${encodeURIComponent(
-                            sub.to_username
-                          )}`}
-                          className="hover:underline"
-                        >
-                          {creatorName}
-                        </Link>
-                      ) : (
-                        creatorName
-                      )}
-                    </p>
-                    <p className="text-xs text-muted-foreground capitalize">
-                      {sub.tier} tier
-                    </p>
+                  <div className="flex items-center justify-between gap-3">
+                    <div>
+                      <p className="font-semibold">
+                        {sub.to_username ? (
+                          <Link
+                            href={`/creator/${encodeURIComponent(
+                              sub.to_username
+                            )}`}
+                            className="hover:underline"
+                          >
+                            {creatorName}
+                          </Link>
+                        ) : (
+                          creatorName
+                        )}
+                      </p>
+                      <p className="text-xs text-muted-foreground capitalize">
+                        {sub.tier} tier
+                      </p>
+                    </div>
+                    <CancelSubscriptionButton
+                      subscriptionId={sub.id}
+                      creatorUsername={creatorName}
+                    />
                   </div>
-                  <CancelSubscriptionButton
+                  <ChatColorPicker
                     subscriptionId={sub.id}
+                    initialColor={sub.chat_color || ""}
                     creatorUsername={creatorName}
                   />
                 </div>

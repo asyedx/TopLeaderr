@@ -1,3 +1,5 @@
+import DarkmodeToggle from "@/components/buttons/DarkmodeToggle";
+
 export default function Footer() {
   return (
     <footer className="flex flex-col bg-secondary p-3 gap-5 py-5 flex-shrink-0">
@@ -23,8 +25,9 @@ export default function Footer() {
         </div>
       </div>
 
-      <div className="flex flex-col sm:flex-row justify-center items-center mb-14">
-        © 2023 TopLeaderr All Rights Reserved
+      <div className="flex flex-col justify-center items-center gap-4 mb-10">
+        <DarkmodeToggle />
+        <span>© 2023 TopLeaderr All Rights Reserved</span>
       </div>
     </footer>
   );

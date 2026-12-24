@@ -8,4 +8,4 @@ class SubscriptionSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Subscription
-        fields = ['id', 'from_account', 'from_username', 'to_account', 'to_username', 'tier']
+        fields = ['id', 'from_account', 'from_username', 'to_account', 'to_username', 'tier', 'chat_color']

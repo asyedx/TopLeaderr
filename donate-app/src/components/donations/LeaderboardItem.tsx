@@ -7,6 +7,8 @@ import { TopDonorEntry } from "@/app/actions/dashboard";
 
 export interface LeaderboardItemProps {
   username: string;
+  avatar?: string | null;
+  verified?: boolean;
   score: number;
   rank: number;
   cardWidth?: number;
@@ -20,6 +22,8 @@ let formatter = Intl.NumberFormat("en", { notation: "standard" });
 export default function LeaderboardItem(props: LeaderboardItemProps) {
   const {
     username,
+    avatar,
+    verified,
     score,
     rank,
     cardWidth,
@@ -33,6 +37,8 @@ export default function LeaderboardItem(props: LeaderboardItemProps) {
       <LeaderboardCard
         title={username}
         titleHref={href}
+        avatar={avatar}
+        verified={verified}
         subtitle={formatter.format(score)}
         rank={rank}
         periodLabel={periodLabel}
@@ -44,6 +50,8 @@ export default function LeaderboardItem(props: LeaderboardItemProps) {
               key={donor.id ?? `${donor.username}-${idx}`}
               rank={idx + 1}
               username={donor.username}
+              avatar={donor.avatar}
+              verified={donor.verified}
               score={donor.score}
             />
           ))

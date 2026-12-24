@@ -32,19 +32,31 @@ class CreatorSerializer(serializers.ModelSerializer):
         return obj.total_donations_received or 0
 
     def get_top_donors(self, obj):
+        request = self.context.get('request')
         donors = (
             UserProfile.objects.filter(donations_given__to_account=obj)
             .annotate(total_given=Sum('donations_given__amount'))
             .order_by('-total_given')[:5]
         )
-        return [
-            {
-                'id': donor.id,
-                'username': donor.username,
-                'score': donor.total_given or 0,
-            }
-            for donor in donors
-        ]
+        results = []
+        for donor in donors:
+            avatar_url = None
+            if donor.avatar:
+                avatar_url = (
+                    request.build_absolute_uri(donor.avatar.url)
+                    if request
+                    else donor.avatar.url
+                )
+            results.append(
+                {
+                    'id': donor.id,
+                    'username': donor.username,
+                    'avatar': avatar_url,
+                    'verified': bool(donor.verified),
+                    'score': donor.total_given or 0,
+                }
+            )
+        return results
 
     class Meta:
         model = UserProfile

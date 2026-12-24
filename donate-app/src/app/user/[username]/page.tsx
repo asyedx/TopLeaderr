@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { auth } from "@/auth";
 import ReportButton from "@/components/buttons/ReportButton";
 import Bio from "@/components/user/Bio";
 import SocialInfo from "@/components/user/SocialInfo";
@@ -24,10 +25,26 @@ export default async function UserPage({
     notFound();
   }
 
+  const session = await auth();
+  const isOwnProfile = Boolean(
+    session?.user &&
+      ((session.user.id && user.id && Number(session.user.id) === Number(user.id)) ||
+        (session.user.username &&
+          user.username &&
+          session.user.username.toLowerCase() === user.username.toLowerCase()))
+  );
+
   return (
     <PageContainer>
       <div className="flex flex-col gap-4">
-        <UsernameDisplay user={user} />
+        <div className="flex items-center justify-between gap-4 flex-wrap">
+          <UsernameDisplay user={user} />
+          {isOwnProfile && (
+            <Button asChild variant="outline" size="sm">
+              <Link href="/myprofile">Edit Profile</Link>
+            </Button>
+          )}
+        </div>
         <ProfileNavTabs
           username={user.username}
           isCreator={Boolean(user.creator)}

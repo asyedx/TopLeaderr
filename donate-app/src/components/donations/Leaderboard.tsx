@@ -36,6 +36,8 @@ export default function Leaderboard(props: LeaderboardProps) {
         <LeaderboardItem
           key={creator.id}
           username={creator.username}
+          avatar={creator.avatar}
+          verified={creator.verified}
           score={creator.total_donations_received}
           rank={idx + 1}
           cardWidth={cardWidth}

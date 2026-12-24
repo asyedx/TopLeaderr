@@ -24,6 +24,7 @@ export interface SubscriptionRecord {
   to_account: number;
   to_username?: string;
   tier: string;
+  chat_color?: string;
 }
 
 export async function getMyDonations(): Promise<DonationRecord[]> {
@@ -261,5 +262,43 @@ export async function cancelSubscription(
   } catch (error) {
     console.error("Failed to cancel subscription:", error);
     return { success: false, error: "Failed to cancel subscription." };
+  }
+}
+
+export async function updateSubscriptionChatColor(
+  subscriptionId: number,
+  chatColor: string
+): Promise<{ success: boolean; chat_color?: string; error?: string }> {
+  const session = await auth();
+  if (!session) {
+    return { success: false, error: "Please log in first." };
+  }
+
+  const cookieStore = cookies();
+  try {
+    const res = await fetchApi(`/subscription/${subscriptionId}/color/`, {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${session.access}`,
+        "X-CSRFToken": cookieStore.get("csrftoken")?.value as string,
+      },
+      credentials: "include",
+      body: JSON.stringify({ chat_color: chatColor }),
+      cache: "no-store",
+    });
+
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      return {
+        success: false,
+        error: data?.error || data?.detail || "Failed to update chat color.",
+      };
+    }
+
+    return { success: true, chat_color: data?.chat_color ?? chatColor };
+  } catch (error) {
+    console.error("Failed to update chat color:", error);
+    return { success: false, error: "Failed to update chat color." };
   }
 }
