@@ -1,45 +1,30 @@
 "use client";
 import { MoonIcon, SunIcon } from "@heroicons/react/24/solid";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import ToggleButton from "./ToggleButton";
 import { useTheme } from "next-themes";
 
-// function clearTogglePreference() {
-//   let theme = localStorage.getItem("theme");
-//   console.log("clearPreference");
-//   localStorage.removeItem("theme");
-//   if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
-//     document.body.classList.add("dark");
-//   } else {
-//     document.body.classList.remove("dark");
-//   }
-// }
-
 export default function DarkmodeToggle() {
-  const { theme, setTheme } = useTheme();
+  const { resolvedTheme, setTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
 
-  const [toggleState, setToggleState] = useState(theme === "dark");
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const isDark = mounted && resolvedTheme === "dark";
 
   function darkmodeToggle() {
-    console.log("darkmodeToggle");
-    if (theme === "light") {
-      setTheme("dark");
-      setToggleState(true);
-    } else {
-      setTheme("light");
-      setToggleState(false);
-    }
+    setTheme(isDark ? "light" : "dark");
   }
 
   return (
-    <>
-      <ToggleButton
-        defaultEnabled={toggleState}
-        text="toggle dark mode"
-        bgIconLeft={<MoonIcon className="text-white" />}
-        bgIconRight={<SunIcon className="text-gray-400" />}
-        onClick={darkmodeToggle}
-      />
-    </>
+    <ToggleButton
+      defaultEnabled={isDark}
+      text="toggle dark mode"
+      bgIconLeft={<MoonIcon className="text-white" />}
+      bgIconRight={<SunIcon className="text-gray-400" />}
+      onClick={darkmodeToggle}
+    />
   );
 }
