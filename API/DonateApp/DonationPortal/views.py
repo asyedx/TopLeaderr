@@ -86,10 +86,28 @@ class LeaveWishlistView(UpdateAPIView):
 
 
 class CreatorLiveChatMessagesView(APIView):
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [permissions.AllowAny]
 
-    def _get_livechat_if_authorized(self, request, creator_id):
+    def _get_livechat(self, creator_id):
         creator = get_object_or_404(UserProfile, pk=creator_id)
+        if not creator.donation_portal or not creator.donation_portal.livechat:
+            creator.save()
+        return creator, creator.donation_portal.livechat
+
+    def get(self, request, creator_id):
+        _, livechat = self._get_livechat(creator_id)
+        messages = list(Chat.objects.filter(livechat=livechat).order_by('-id')[:50])
+        messages.reverse()
+        serializer = ChatSerializer(messages, many=True, context={'request': request})
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
+    def post(self, request, creator_id):
+        if not request.user or not request.user.is_authenticated:
+            return Response(
+                {"error": "Please sign in and subscribe to comment in Livechat."},
+                status=status.HTTP_401_UNAUTHORIZED,
+            )
+        creator, livechat = self._get_livechat(creator_id)
         is_authorized = (
             request.user.id == creator.id
             or Subscription.objects.filter(
@@ -97,27 +115,10 @@ class CreatorLiveChatMessagesView(APIView):
             ).exists()
         )
         if not is_authorized:
-            return None, Response(
-                {"error": "Subscribe to this creator to access Livechat."},
+            return Response(
+                {"error": "Subscribe to this creator to comment in Livechat."},
                 status=status.HTTP_403_FORBIDDEN,
             )
-        if not creator.donation_portal or not creator.donation_portal.livechat:
-            creator.save()
-        return creator.donation_portal.livechat, None
-
-    def get(self, request, creator_id):
-        livechat, err = self._get_livechat_if_authorized(request, creator_id)
-        if err:
-            return err
-        messages = list(Chat.objects.filter(livechat=livechat).order_by('-id')[:50])
-        messages.reverse()
-        serializer = ChatSerializer(messages, many=True, context={'request': request})
-        return Response(serializer.data, status=status.HTTP_200_OK)
-
-    def post(self, request, creator_id):
-        livechat, err = self._get_livechat_if_authorized(request, creator_id)
-        if err:
-            return err
         content = (request.data.get('content') or '').strip()
         if not content:
             return Response(

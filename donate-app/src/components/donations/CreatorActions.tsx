@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Gift, X } from "lucide-react";
 import SubscriptionButton from "@/components/buttons/SubscriptionButton";
+import CancelSubscriptionButton from "@/components/buttons/CancelSubscriptionButton";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -15,6 +16,8 @@ export interface CreatorActionsProps {
   creatorId: number;
   creatorUsername: string;
   isLoggedIn: boolean;
+  currentTier?: string | null;
+  currentSubscriptionId?: number | null;
 }
 
 const TIER_AMOUNTS: Record<"bronze" | "silver" | "gold", number> = {
@@ -27,6 +30,8 @@ export default function CreatorActions({
   creatorId,
   creatorUsername,
   isLoggedIn,
+  currentTier = null,
+  currentSubscriptionId = null,
 }: CreatorActionsProps) {
   const [loading, setLoading] = useState(false);
   const [showCustomInput, setShowCustomInput] = useState(false);
@@ -164,11 +169,13 @@ export default function CreatorActions({
           <SubscriptionButton
             tier="gold"
             disabled={loading}
+            subscribed={currentTier === "gold"}
             onClick={() => startCheckout("subscription", TIER_AMOUNTS.gold, "gold")}
           />
           <SubscriptionButton
             tier="silver"
             disabled={loading}
+            subscribed={currentTier === "silver"}
             onClick={() =>
               startCheckout("subscription", TIER_AMOUNTS.silver, "silver")
             }
@@ -176,12 +183,13 @@ export default function CreatorActions({
           <SubscriptionButton
             tier="bronze"
             disabled={loading}
+            subscribed={currentTier === "bronze"}
             onClick={() =>
               startCheckout("subscription", TIER_AMOUNTS.bronze, "bronze")
             }
           />
         </div>
-        <div className="flex gap-2 flex-wrap">
+        <div className="flex gap-2 flex-wrap items-center">
           <Button
             type="button"
             variant="border"
@@ -200,6 +208,13 @@ export default function CreatorActions({
           >
             Gift A Subscription
           </Button>
+          {currentSubscriptionId && (
+            <CancelSubscriptionButton
+              subscriptionId={currentSubscriptionId}
+              creatorUsername={creatorUsername}
+              size="default"
+            />
+          )}
         </div>
       </div>
 

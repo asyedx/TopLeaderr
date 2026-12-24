@@ -76,22 +76,26 @@ export default async function CreatorPage({
   }
 
   const session = await auth();
-  const [allTimeDonors, monthlyDonors, dailyDonors, subscriptions] =
-    await Promise.all([
-      getCreatorDonors(creator.id, "all_time"),
-      getCreatorDonors(creator.id, "monthly"),
-      getCreatorDonors(creator.id, "daily"),
-      session ? getMySubscriptions() : Promise.resolve([]),
-    ]);
+  const [
+    allTimeDonors,
+    monthlyDonors,
+    dailyDonors,
+    subscriptions,
+    initialMessages,
+  ] = await Promise.all([
+    getCreatorDonors(creator.id, "all_time"),
+    getCreatorDonors(creator.id, "monthly"),
+    getCreatorDonors(creator.id, "daily"),
+    session ? getMySubscriptions() : Promise.resolve([]),
+    getLivechatMessages(creator.id),
+  ]);
 
   const isOwnPortal = !!session && session.user.id === creator.id;
-  const isSubscribed =
-    isOwnPortal ||
-    (!!session && subscriptions.some((s) => s.to_account === creator.id));
-
-  const initialMessages = isSubscribed
-    ? await getLivechatMessages(creator.id)
-    : [];
+  const activeSubscription =
+    session && !isOwnPortal
+      ? subscriptions.find((s) => s.to_account === creator.id) ?? null
+      : null;
+  const canComment = isOwnPortal || !!activeSubscription;
 
   return (
     <PageContainer>
@@ -124,6 +128,8 @@ export default async function CreatorPage({
               creatorId={creator.id}
               creatorUsername={creator.username}
               isLoggedIn={!!session}
+              currentTier={activeSubscription?.tier ?? null}
+              currentSubscriptionId={activeSubscription?.id ?? null}
             />
           )}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 w-full">
@@ -145,7 +151,7 @@ export default async function CreatorPage({
           </div>
         </div>
         <Livechat
-          viewable={isSubscribed}
+          canComment={canComment}
           creatorId={creator.id}
           initialMessages={initialMessages}
         />

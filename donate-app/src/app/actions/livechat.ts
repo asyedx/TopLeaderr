@@ -20,16 +20,8 @@ export interface LivechatMessage {
 export async function getLivechatMessages(
   creatorId: number
 ): Promise<LivechatMessage[]> {
-  const session = await auth();
-  if (!session) return [];
-
-  const cookieStore = cookies();
   try {
     const res = await fetchApi(`/donation_portal/creator/${creatorId}/chats/`, {
-      headers: {
-        Authorization: `Bearer ${session.access}`,
-        "X-CSRFToken": cookieStore.get("csrftoken")?.value as string,
-      },
       cache: "no-store",
     });
     if (!res.ok) return [];

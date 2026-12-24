@@ -13,6 +13,7 @@ class Subscription(models.Model):
     from_account = models.ForeignKey(to=UserProfile, blank=False, null=True, on_delete=SET_NULL, related_name='subscriptions')
     to_account = models.ForeignKey(to=UserProfile, blank=False, null=True, on_delete=SET_NULL, related_name='subscribers')
     tier = models.CharField(max_length=10, choices=SubscriptionTier)
+    stripe_subscription_id = models.CharField(max_length=255, null=True, blank=True)
     timestamp = models.DateTimeField(auto_now=True)
 
     def __str__(self):

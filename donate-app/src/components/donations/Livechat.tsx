@@ -15,13 +15,13 @@ import {
 } from "@/app/actions/livechat";
 
 export interface LivechatProps {
-  viewable?: boolean;
+  canComment?: boolean;
   creatorId?: number;
   initialMessages?: LivechatMessage[];
 }
 
 export default function Livechat({
-  viewable = false,
+  canComment = false,
   creatorId,
   initialMessages = [],
 }: LivechatProps) {
@@ -36,7 +36,7 @@ export default function Livechat({
   }, [initialMessages]);
 
   useEffect(() => {
-    if (!viewable || !creatorId) return;
+    if (!creatorId) return;
 
     let cancelled = false;
     const poll = async () => {
@@ -51,14 +51,14 @@ export default function Livechat({
       cancelled = true;
       clearInterval(interval);
     };
-  }, [viewable, creatorId]);
+  }, [creatorId]);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages.length]);
 
   const handleSend = async () => {
-    if (!creatorId || !draft.trim() || sending) return;
+    if (!canComment || !creatorId || !draft.trim() || sending) return;
     setSending(true);
     try {
       const res = await sendLivechatMessage(creatorId, draft);
@@ -84,78 +84,76 @@ export default function Livechat({
         <Image src={popoutIcon} alt="popoutIcon" />
       </div>
 
-      {viewable ? (
-        <>
-          <div className="flex flex-col gap-2.5 grow overflow-y-auto pr-1 min-h-0">
-            {messages.length === 0 ? (
-              <p className="text-xs text-muted-foreground text-center my-auto">
-                No messages yet. Say hello!
-              </p>
-            ) : (
-              messages.map((msg) => {
-                const authorName = msg.author_username || "User";
-                const isCreatorAuthor =
-                  creatorId !== undefined && msg.author === creatorId;
-                return (
-                  <div key={msg.id} className="flex items-start gap-2 text-sm">
-                    <Avatar className="h-6 w-6 shrink-0 mt-0.5">
-                      {msg.author_avatar && (
-                        <AvatarImage src={msg.author_avatar} alt={authorName} />
-                      )}
-                      <AvatarFallback className="text-[10px]">
-                        {authorName.slice(0, 2).toUpperCase()}
-                      </AvatarFallback>
-                    </Avatar>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="font-semibold text-xs truncate">
-                          {authorName}
-                        </span>
-                        {isCreatorAuthor && (
-                          <span className="text-[10px] px-1.5 py-0.2 rounded bg-primary/15 text-primary font-medium">
-                            Creator
-                          </span>
-                        )}
-                      </div>
-                      <p className="text-sm break-words leading-snug">
-                        {msg.content}
-                      </p>
-                    </div>
+      <div className="flex flex-col gap-2.5 grow overflow-y-auto pr-1 min-h-0">
+        {messages.length === 0 ? (
+          <p className="text-xs text-muted-foreground text-center my-auto">
+            No messages yet.
+          </p>
+        ) : (
+          messages.map((msg) => {
+            const authorName = msg.author_username || "User";
+            const isCreatorAuthor =
+              creatorId !== undefined && msg.author === creatorId;
+            return (
+              <div key={msg.id} className="flex items-start gap-2 text-sm">
+                <Avatar className="h-6 w-6 shrink-0 mt-0.5">
+                  {msg.author_avatar && (
+                    <AvatarImage src={msg.author_avatar} alt={authorName} />
+                  )}
+                  <AvatarFallback className="text-[10px]">
+                    {authorName.slice(0, 2).toUpperCase()}
+                  </AvatarFallback>
+                </Avatar>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <span className="font-semibold text-xs truncate">
+                      {authorName}
+                    </span>
+                    {isCreatorAuthor && (
+                      <span className="text-[10px] px-1.5 py-0.2 rounded bg-primary/15 text-primary font-medium">
+                        Creator
+                      </span>
+                    )}
                   </div>
-                );
-              })
-            )}
-            <div ref={bottomRef} />
-          </div>
+                  <p className="text-sm break-words leading-snug">
+                    {msg.content}
+                  </p>
+                </div>
+              </div>
+            );
+          })
+        )}
+        <div ref={bottomRef} />
+      </div>
 
-          <div className="flex items-center gap-2 pt-2 border-t border-border">
-            <MessageBox
-              value={draft}
-              onChange={setDraft}
-              onSubmit={handleSend}
-              disabled={sending}
-              maxLength={100}
-            />
-            <button
-              type="button"
-              onClick={handleSend}
-              disabled={sending || !draft.trim()}
-              aria-label="Send message"
-              className="p-2 rounded-lg hover:bg-secondary disabled:opacity-40 transition-opacity shrink-0"
-            >
-              <Image src={sendIcon} alt="sendIcon" width={20} height={20} />
-            </button>
-          </div>
-        </>
+      {canComment ? (
+        <div className="flex items-center gap-2 pt-2 border-t border-border">
+          <MessageBox
+            value={draft}
+            onChange={setDraft}
+            onSubmit={handleSend}
+            disabled={sending}
+            maxLength={100}
+          />
+          <button
+            type="button"
+            onClick={handleSend}
+            disabled={sending || !draft.trim()}
+            aria-label="Send message"
+            className="p-2 rounded-lg hover:bg-secondary disabled:opacity-40 transition-opacity shrink-0"
+          >
+            <Image src={sendIcon} alt="sendIcon" width={20} height={20} />
+          </button>
+        </div>
       ) : (
-        <div className="flex justify-center items-center grow gap-2 text-sm text-muted-foreground">
-          <span>Subscribe to unlock</span>
+        <div className="flex items-center justify-center gap-2 pt-2 border-t border-border text-xs text-muted-foreground">
+          <span>Subscribe to comment</span>
           <Image
             src={unlockIcon}
             alt="unlockIcon"
-            width={22}
-            height={22}
-            className="flex-shrink-0"
+            width={16}
+            height={16}
+            className="shrink-0"
           />
         </div>
       )}

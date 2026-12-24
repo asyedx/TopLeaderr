@@ -82,11 +82,15 @@ def _sync_checkout_session(checkout_session):
     if mode == 'subscription':
         donor = UserProfile.objects.filter(pk=from_id).first()
         recipient = UserProfile.objects.filter(pk=to_id).first()
+        stripe_sub_id = checkout_session.get('subscription')
         if donor and recipient:
+            defaults = {'tier': tier}
+            if stripe_sub_id:
+                defaults['stripe_subscription_id'] = str(stripe_sub_id)
             Subscription.objects.update_or_create(
                 from_account=donor,
                 to_account=recipient,
-                defaults={'tier': tier},
+                defaults=defaults,
             )
         if amount:
             _record_donation(
@@ -210,10 +214,13 @@ class StripeWebhook(APIView):
                 donor = UserProfile.objects.filter(pk=from_id).first()
                 recipient = UserProfile.objects.filter(pk=to_id).first()
                 if donor and recipient:
+                    defaults = {'tier': tier}
+                    if subscription_id:
+                        defaults['stripe_subscription_id'] = str(subscription_id)
                     Subscription.objects.update_or_create(
                         from_account=donor,
                         to_account=recipient,
-                        defaults={'tier': tier},
+                        defaults=defaults,
                     )
                     if amount:
                         _record_donation(from_id, to_id, amount, from_subscription=True)

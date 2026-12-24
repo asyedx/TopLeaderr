@@ -228,3 +228,38 @@ export async function verifyCheckoutSession(sessionId: string): Promise<boolean>
     return false;
   }
 }
+
+export async function cancelSubscription(
+  subscriptionId: number
+): Promise<{ success: boolean; error?: string }> {
+  const session = await auth();
+  if (!session) {
+    return { success: false, error: "Please log in first." };
+  }
+
+  const cookieStore = cookies();
+  try {
+    const res = await fetchApi(`/subscription/${subscriptionId}/unsubscribe/`, {
+      method: "DELETE",
+      headers: {
+        Authorization: `Bearer ${session.access}`,
+        "X-CSRFToken": cookieStore.get("csrftoken")?.value as string,
+      },
+      credentials: "include",
+      cache: "no-store",
+    });
+
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      return {
+        success: false,
+        error: data?.error || data?.detail || "Failed to cancel subscription.",
+      };
+    }
+
+    return { success: true };
+  } catch (error) {
+    console.error("Failed to cancel subscription:", error);
+    return { success: false, error: "Failed to cancel subscription." };
+  }
+}

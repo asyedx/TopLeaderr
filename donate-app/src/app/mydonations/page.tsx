@@ -9,6 +9,7 @@ import {
 } from "@/app/actions/donations";
 import { getCurrentUserWallet } from "@/app/actions/user";
 import { PageContainer, PageTitle } from "@/components/layout/PageContainer";
+import CancelSubscriptionButton from "@/components/buttons/CancelSubscriptionButton";
 
 const currencyFormatter = Intl.NumberFormat("en", {
   maximumFractionDigits: 2,
@@ -165,6 +166,10 @@ export default async function DonationsPage({
                       {sub.tier} tier
                     </p>
                   </div>
+                  <CancelSubscriptionButton
+                    subscriptionId={sub.id}
+                    creatorUsername={creatorName}
+                  />
                 </div>
               );
             })}

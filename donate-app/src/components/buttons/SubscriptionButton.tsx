@@ -5,9 +5,12 @@ export interface SubscriptionButtonProps {
   tier: "gold" | "silver" | "bronze" | string;
   onClick?: () => void;
   disabled?: boolean;
+  subscribed?: boolean;
 }
+
 export default function SubscriptionButton(props: SubscriptionButtonProps) {
-  const { tier, onClick, disabled } = props;
+  const { tier, onClick, disabled, subscribed = false } = props;
+
   if (tier === "gold") {
     return (
       <div className="flex flex-col justify-center items-center">
@@ -17,9 +20,9 @@ export default function SubscriptionButton(props: SubscriptionButtonProps) {
           variant="border"
           className="border-yellow-300"
           onClick={onClick}
-          disabled={disabled}
+          disabled={disabled || subscribed}
         >
-          $100 / Month
+          {subscribed ? "Already Subscribed" : "$100 / Month"}
         </Button>
       </div>
     );
@@ -33,9 +36,9 @@ export default function SubscriptionButton(props: SubscriptionButtonProps) {
           variant="border"
           className="border-gray-500"
           onClick={onClick}
-          disabled={disabled}
+          disabled={disabled || subscribed}
         >
-          $50 / Month
+          {subscribed ? "Already Subscribed" : "$50 / Month"}
         </Button>
       </div>
     );
@@ -48,9 +51,9 @@ export default function SubscriptionButton(props: SubscriptionButtonProps) {
         variant="border"
         className="border-orange-400"
         onClick={onClick}
-        disabled={disabled}
+        disabled={disabled || subscribed}
       >
-        $10 / Month
+        {subscribed ? "Already Subscribed" : "$10 / Month"}
       </Button>
     </div>
   );
