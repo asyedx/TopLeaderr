@@ -16,6 +16,7 @@ import {
   getCreatorDonors,
 } from "@/app/actions/dashboard";
 import { getMySubscriptions } from "@/app/actions/donations";
+import { getLivechatMessages } from "@/app/actions/livechat";
 
 function DonorPeriodCard({
   title,
@@ -88,6 +89,10 @@ export default async function CreatorPage({
     isOwnPortal ||
     (!!session && subscriptions.some((s) => s.to_account === creator.id));
 
+  const initialMessages = isSubscribed
+    ? await getLivechatMessages(creator.id)
+    : [];
+
   return (
     <PageContainer>
       <div className="flex flex-col gap-4">
@@ -139,7 +144,11 @@ export default async function CreatorPage({
             />
           </div>
         </div>
-        <Livechat viewable={isSubscribed} />
+        <Livechat
+          viewable={isSubscribed}
+          creatorId={creator.id}
+          initialMessages={initialMessages}
+        />
       </div>
     </PageContainer>
   );

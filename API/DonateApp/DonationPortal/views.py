@@ -1,8 +1,12 @@
 from django.shortcuts import render
-from rest_framework import permissions
+from rest_framework import permissions, status
 from rest_framework.generics import RetrieveAPIView, get_object_or_404, ListAPIView, UpdateAPIView, CreateAPIView
+from rest_framework.response import Response
+from rest_framework.views import APIView
+from Accounts.models import UserProfile
 from DonationPortal.models import LiveChat, Chat, Wishlist
 from DonationPortal.serializers import LiveChatSerializer, ChatSerializer, WishlistSerializer
+from Subscription.models import Subscription
 
 
 class GetLiveChatView(RetrieveAPIView):
@@ -79,3 +83,56 @@ class LeaveWishlistView(UpdateAPIView):
         instance.users.remove(self.request.user)
         instance.save()
         return super().update(request, *args, **kwargs)
+
+
+class CreatorLiveChatMessagesView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    def _get_livechat_if_authorized(self, request, creator_id):
+        creator = get_object_or_404(UserProfile, pk=creator_id)
+        is_authorized = (
+            request.user.id == creator.id
+            or Subscription.objects.filter(
+                from_account=request.user, to_account=creator
+            ).exists()
+        )
+        if not is_authorized:
+            return None, Response(
+                {"error": "Subscribe to this creator to access Livechat."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+        if not creator.donation_portal or not creator.donation_portal.livechat:
+            creator.save()
+        return creator.donation_portal.livechat, None
+
+    def get(self, request, creator_id):
+        livechat, err = self._get_livechat_if_authorized(request, creator_id)
+        if err:
+            return err
+        messages = list(Chat.objects.filter(livechat=livechat).order_by('-id')[:50])
+        messages.reverse()
+        serializer = ChatSerializer(messages, many=True, context={'request': request})
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
+    def post(self, request, creator_id):
+        livechat, err = self._get_livechat_if_authorized(request, creator_id)
+        if err:
+            return err
+        content = (request.data.get('content') or '').strip()
+        if not content:
+            return Response(
+                {"error": "Message cannot be empty."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        if len(content) > 100:
+            return Response(
+                {"error": "Message must be 100 characters or fewer."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        chat = Chat.objects.create(
+            author=request.user,
+            livechat=livechat,
+            content=content,
+        )
+        serializer = ChatSerializer(chat, context={'request': request})
+        return Response(serializer.data, status=status.HTTP_201_CREATED)
